@@ -4,7 +4,7 @@ _Companion to `definition_scope_architecture.md`. Diagram sources: `diagrams/erd
 
 ![Entity-relationship diagram of the project database](../diagrams/erd.svg)
 
-To regenerate: `dot -Tsvg diagrams/erd.dot -o diagrams/erd.svg`.
+To regenerate: `dot -Tsvg diagrams/erd.dot -o diagrams/erd.svg` and `dot -Tpng -Gdpi=150 diagrams/erd.dot -o diagrams/erd.png`.
 
 ## Design principles
 
