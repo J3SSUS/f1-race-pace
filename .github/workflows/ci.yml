@@ -1,0 +1,35 @@
+# Lint, tests and page tests at every push to any branch. No secrets, no network to OpenF1 or Supabase: the tests use
+# synthetic data (an autouse fixture in tests/live blocks the real loader). The slow tests stay local.
+# Only push and manual runs trigger it: the branches live in this repository, so the push already shows on the pull request.
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.11.29"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --frozen
+      - run: uv run ruff check src scripts tests dags
+      - run: uv run ruff format --check src scripts tests dags
+      - run: uv run pytest -q -n auto
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: node --test tests/site/js/*.test.mjs
