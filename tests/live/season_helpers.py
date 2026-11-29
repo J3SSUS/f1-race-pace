@@ -27,10 +27,15 @@ def mark_valid(raw_dir: Path, round: int, session: str) -> None:
 
 
 def write_season(raw_dir: Path) -> None:
-    """Rounds 1 and 2 with Q and R (clean, safety car) and round 3 with Saturday only: Q and FP2, no R."""
+    """Rounds 1 and 2 with Q, FP2 and R (clean, safety car) and round 3 with Saturday only: Q and FP2, no R.
+
+    Every session the prediction asks for is on disk: a missing one would be downloaded from the real OpenF1.
+    """
     for round, scenario in ((1, "clean"), (2, "safety_car")):
         write_race(raw_dir, 2024, round, scenario)
+        write_session(raw_dir, 2024, round, "FP2", practice_tables())
         mark_valid(raw_dir, round, "Q")
+        mark_valid(raw_dir, round, "FP2")
         mark_valid(raw_dir, round, "R")
     write_session(raw_dir, 2024, 3, "Q", qualifying_tables())
     write_session(raw_dir, 2024, 3, "FP2", practice_tables())

@@ -10,6 +10,16 @@ import pytest  # noqa: E402
 from live_helpers import write_valid_race  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """A test that reaches the real OpenF1 depends on the network and on the race calendar: make it fail loudly."""
+
+    def blocked(*args, **kwargs):
+        raise AssertionError("tests must not use the network: write the session to the raw folder or pass a loader")
+
+    monkeypatch.setattr("ingestion.openf1_loader.load_session_tables", blocked)
+
+
 @pytest.fixture
 def raw(tmp_path: Path) -> Path:
     """A raw folder with the synthetic race 2024 round 1 (Q and R, valid)."""

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 
@@ -49,8 +49,12 @@ test("an importance list with only negative values has a zero scale", () => {
   assert.equal(featuresModel({ model_version_id: 4, importance: [item("a", -0.01)] }, 4).scale, 0);
 });
 
-test("the real explain.json of the champion gives its 15 features", () => {
-  const explain = JSON.parse(readFileSync(new URL("../../../site/charts/explain.json", import.meta.url), "utf8"));
+const EXPLAIN_FILE = new URL("../../../site/charts/explain.json", import.meta.url);
+// The file is gitignored on purpose (it carries MLflow run ids), so a clean clone does not have it.
+const skipReal = existsSync(EXPLAIN_FILE) ? false : "site/charts/explain.json does not exist (local only, gitignored)";
+
+test("the real explain.json of the champion gives its 15 features", { skip: skipReal }, () => {
+  const explain = JSON.parse(readFileSync(EXPLAIN_FILE, "utf8"));
   const model = featuresModel(explain, explain.model_version_id);
   assert.equal(model.status, "ok");
   assert.equal(model.rows.length, 15);

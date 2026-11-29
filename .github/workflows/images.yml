@@ -1,0 +1,76 @@
+# Builds the `data` and `ml` images of docker/pipeline/Dockerfile and imports their libraries inside them, only when
+# their inputs change. The Dockerfile itself warns that a build can pass and the import fail (a missing libgomp).
+# linux/amd64 only (the runner's platform); the pods of kind run arm64 and the user's own `docker build` covers that.
+# Nothing is pushed and there is no login: no registry and no credential exist.
+name: Images
+
+on:
+  push:
+    paths:
+      - "docker/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".dockerignore"
+      - "docs/model_card.md.j2"
+      - "docs/model_card_notes.md"
+      - ".github/workflows/images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/pipeline/Dockerfile
+          target: data
+          platforms: linux/amd64
+          tags: f1-pipeline-data:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=data
+          cache-to: type=gha,scope=data,mode=max
+      - name: Smoke test (the data image has no model libraries)
+        run: |
+          docker run --rm f1-pipeline-data:ci -c "
+          import importlib.util, pandas, supabase, pandera
+          for name in ('mlflow', 'sklearn'):
+              assert importlib.util.find_spec(name) is None, name + ' must not be in the data image'
+          print('data image ok')
+          "
+
+  ml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/pipeline/Dockerfile
+          target: ml
+          platforms: linux/amd64
+          tags: f1-pipeline-ml:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=ml
+          cache-to: type=gha,scope=ml,mode=max
+      - name: Smoke test (every library of the ml image imports)
+        run: |
+          docker run --rm f1-pipeline-ml:ci -c "
+          import sklearn, xgboost, lightgbm, catboost, optuna, mlflow, shap, matplotlib, jinja2, markdown, evidently
+          import pandas, supabase, pandera
+          print('ml image ok')
+          "
