@@ -1,6 +1,6 @@
 # SPEC 28 — CI and Supabase keep-alive with GitHub Actions
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 16 (the page and its Node tests), SPEC 17 (the exposure check), SPEC 18 (the pipeline images and `.dockerignore`)
 > **Backlog:** Phase 9, "CI/CD with GitHub Actions": the CI workflow (tests on every push, image builds); the keep-alive Action moved to Phase 9 by DECISIONS 2026-11-12. The page deploy workflow (`pages.yml`) is already done and does not change.
 > **Date:** 2026-11-26
@@ -91,23 +91,23 @@ Actions are pinned by major tag, like `pages.yml`: `actions/checkout`, `actions/
 
 ## Acceptance criteria
 
-- [ ] `DECISIONS.md` has the lines of step 1, dated before any workflow file of this spec.
-- [ ] In a fresh clone of the branch (no `.env`, no `data/`, no `site/charts/explain.json`), after `uv sync --frozen`: `ruff check` and `ruff format --check` on `src scripts tests dags` pass, `uv run pytest -q` and `uv run pytest -n 4 -q` pass with the same counts and `node --test tests/site/js/*.test.mjs` passes, with the `explain.json` test reported as skipped.
-- [ ] `pytest-xdist` is pinned to an exact version in the `dev` group, `pyproject.toml` has no `-n` option (a plain `uv run pytest` is serial) and the `data` and `ml` images do not install it.
-- [ ] In the working tree, where `site/charts/explain.json` exists, that test runs (it is not skipped) and passes.
-- [ ] The three workflow files parse as YAML and declare the triggers, jobs, `permissions` and time limits of the Data model.
-- [ ] No workflow uses `secrets.*`, logs into a registry or pushes an image (`push: false`, no login action), and `ci.yml` has no `--runslow` and no `pull_request` trigger.
-- [ ] `pages.yml` is not modified (an empty `git diff` for that file).
-- [ ] A push of the branch starts `CI` and it ends green.
-- [ ] A push that changes `.github/workflows/images.yml` (or `docker/pipeline/Dockerfile`, `pyproject.toml`, `uv.lock`) starts `Images`, and its two jobs end green with their smoke tests passing.
-- [ ] A push that changes only a file of `docs/` does not start `Images`.
-- [ ] The smoke test of the `data` image shows that `mlflow` and `sklearn` cannot be imported in it, and the one of the `ml` image imports all its libraries, Evidently included.
-- [ ] A push to a throwaway branch with a deliberate `ruff` error ends `CI` red at the `ruff check` step; the branch is deleted afterwards.
-- [ ] The request of the keep-alive, with the anon key from `.env` and without printing it, answers HTTP 200 with one row; with a made-up key the command exits non-zero.
-- [ ] After the merge to `main`, `Supabase keep-alive` launched with `workflow_dispatch` ends green: the request answers 200 with one row and the re-enable call answers 204.
-- [ ] The repository has the two Variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` and no Secret was created for this spec.
-- [ ] The duration of each real run (`CI`, `Images` `data` and `ml`, keep-alive) is recorded in `DECISIONS.md`.
-- [ ] `docs/definition_scope_architecture.md` mentions the three workflows and the Phase 9 lines of `docs/backlog.md` are ticked.
+- [x] `DECISIONS.md` has the lines of step 1, dated before any workflow file of this spec.
+- [x] In a fresh clone of the branch (no `.env`, no `data/`, no `site/charts/explain.json`), after `uv sync --frozen`: `ruff check` and `ruff format --check` on `src scripts tests dags` pass, `uv run pytest -q` and `uv run pytest -n 4 -q` pass with the same counts and `node --test tests/site/js/*.test.mjs` passes, with the `explain.json` test reported as skipped.
+- [x] `pytest-xdist` is pinned to an exact version in the `dev` group, `pyproject.toml` has no `-n` option (a plain `uv run pytest` is serial) and the `data` and `ml` images do not install it.
+- [x] In the working tree, where `site/charts/explain.json` exists, that test runs (it is not skipped) and passes.
+- [x] The three workflow files parse as YAML and declare the triggers, jobs, `permissions` and time limits of the Data model.
+- [x] No workflow uses `secrets.*`, logs into a registry or pushes an image (`push: false`, no login action), and `ci.yml` has no `--runslow` and no `pull_request` trigger.
+- [x] `pages.yml` is not modified (an empty `git diff` for that file).
+- [x] A push of the branch starts `CI` and it ends green.
+- [x] A push that changes `.github/workflows/images.yml` (or `docker/pipeline/Dockerfile`, `pyproject.toml`, `uv.lock`) starts `Images`, and its two jobs end green with their smoke tests passing.
+- [x] A push that changes only a file of `docs/` does not start `Images`.
+- [x] The smoke test of the `data` image shows that `mlflow` and `sklearn` cannot be imported in it, and the one of the `ml` image imports all its libraries, Evidently included.
+- [x] A push to a throwaway branch with a deliberate `ruff` error ends `CI` red at the `ruff check` step; the branch is deleted afterwards.
+- [x] The request of the keep-alive, with the anon key from `.env` and without printing it, answers HTTP 200 with one row; with a made-up key the command exits non-zero.
+- [x] After the merge to `main`, `Supabase keep-alive` launched with `workflow_dispatch` ends green: the request answers 200 with one row and the re-enable call answers 204.
+- [x] The repository has the two Variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` and no Secret was created for this spec.
+- [x] The duration of each real run (`CI`, `Images` `data` and `ml`, keep-alive) is recorded in `DECISIONS.md`.
+- [x] `docs/definition_scope_architecture.md` mentions the three workflows and the Phase 9 lines of `docs/backlog.md` are ticked.
 
 ---
 
