@@ -1,120 +1,242 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 820" width="480" height="820" role="img" aria-label="The DAGs run locally and write to Supabase, which feeds the page; GitHub Actions tests, builds and deploys" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13">
-  <title>F1 race pace MLOps: architecture</title>
-  <desc>Three Airflow DAGs run on demand locally on Kubernetes (kind): training, prediction after qualifying, and ground truth after the race. The training DAG has four steps: sampling (ingestion and train/test split), preprocess, training and evaluate. Raw data stays in local Parquet and MLflow holds runs, registry and the registered datasets. Features, predictions and metrics go to Supabase, where the GitHub Pages site reads the public tables. Evidently, after the core, reads features and results from Supabase, writes its drift reports there; retraining is started by hand. Also after the core, GitHub Actions (CI/CD) runs the tests, builds the images used by the pods, and deploys the page; model promotion is a local script.</desc>
-
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#9aa39b"/>
-    </marker>
-    <style>
-      .edge { stroke: #9aa39b; }
-      .box  { fill: none; stroke: #9aa39b; stroke-width: 1.25; }
-      .dag  { fill: #2f6feb; fill-opacity: .12; stroke: #2f6feb; stroke-width: 1.25; }
-      .soon { fill: none; stroke: #9aa39b; stroke-width: 1.25; stroke-dasharray: 5 4; }
-      .ink  { fill: #11181c; font-weight: 600; }
-      .sub  { fill: #5c6670; font-size: 11.5px; }
-      .key  { fill: #5c6670; font-size: 12px; }
-      .flow { fill: none; stroke: #9aa39b; stroke-width: 1.25; }
-      @media (prefers-color-scheme: dark) {
-        .edge, .box, .soon, .flow { stroke: #7d8780; }
-        .ink { fill: #eceef0; }
-        .sub, .key { fill: #a8b0b8; }
-        .dag { fill: #6fa0ff; fill-opacity: .16; stroke: #6fa0ff; }
-      }
-    </style>
-  </defs>
-
-  <text class="ink" x="16" y="28" font-size="15">The DAGs run locally; the page reads Supabase</text>
-
-  <!-- external sources and destinations -->
-  <rect class="box" x="16" y="48" width="136" height="56" rx="8"/>
-  <text class="ink" x="84" y="72" text-anchor="middle">OpenF1</text>
-  <text class="sub" x="84" y="88" text-anchor="middle">Race data</text>
-
-  <rect class="box" x="172" y="48" width="136" height="56" rx="8"/>
-  <text class="ink" x="240" y="72" text-anchor="middle">Supabase</text>
-  <text class="sub" x="240" y="88" text-anchor="middle">Features and results</text>
-
-  <rect class="box" x="328" y="48" width="136" height="56" rx="8"/>
-  <text class="ink" x="396" y="72" text-anchor="middle">Page</text>
-  <text class="sub" x="396" y="88" text-anchor="middle">GitHub Pages</text>
-
-  <!-- local -->
-  <rect x="16" y="144" width="448" height="488" rx="12" fill="none" stroke="#9aa39b" stroke-width="1" stroke-dasharray="5 4"/>
-  <text class="ink" x="240" y="166" text-anchor="middle">Local: Kubernetes (kind)</text>
-
-  <rect x="32" y="180" width="416" height="260" rx="10" fill="none" stroke="#9aa39b" stroke-width="1"/>
-  <text class="ink" x="240" y="202" text-anchor="middle">Airflow: 3 on-demand DAGs</text>
-
-  <rect class="dag" x="48" y="216" width="384" height="112" rx="8"/>
-  <text class="ink" x="240" y="238" text-anchor="middle">Training DAG</text>
-  <rect class="box" x="55" y="252" width="82" height="64" rx="6"/>
-  <text class="ink" x="96" y="274" text-anchor="middle">Sampling</text>
-  <text class="sub" x="96" y="291" text-anchor="middle">Ingestion</text>
-  <text class="sub" x="96" y="305" text-anchor="middle">80/20 split</text>
-  <path class="flow" d="M138 284H150" marker-end="url(#arrow)"/>
-  <rect class="box" x="151" y="252" width="82" height="64" rx="6"/>
-  <text class="ink" x="192" y="274" text-anchor="middle">Preprocess</text>
-  <text class="sub" x="192" y="291" text-anchor="middle">Target</text>
-  <text class="sub" x="192" y="305" text-anchor="middle">Features</text>
-  <path class="flow" d="M234 284H246" marker-end="url(#arrow)"/>
-  <rect class="box" x="247" y="252" width="82" height="64" rx="6"/>
-  <text class="ink" x="288" y="274" text-anchor="middle">Training</text>
-  <text class="sub" x="288" y="291" text-anchor="middle">6 models</text>
-  <text class="sub" x="288" y="305" text-anchor="middle">Optuna</text>
-  <path class="flow" d="M330 284H342" marker-end="url(#arrow)"/>
-  <rect class="box" x="343" y="252" width="82" height="64" rx="6"/>
-  <text class="ink" x="384" y="274" text-anchor="middle">Evaluate</text>
-  <text class="sub" x="384" y="291" text-anchor="middle">Selection</text>
-  <text class="sub" x="384" y="305" text-anchor="middle">SHAP, card</text>
-
-  <rect class="dag" x="48" y="352" width="176" height="72" rx="8"/>
-  <text class="ink" x="136" y="376" text-anchor="middle">Prediction DAG</text>
-  <text class="sub" x="136" y="392" text-anchor="middle">Race weekend ingestion</text>
-  <text class="sub" x="136" y="408" text-anchor="middle">After Saturday qualifying</text>
-
-  <rect class="dag" x="256" y="352" width="176" height="72" rx="8"/>
-  <text class="ink" x="344" y="376" text-anchor="middle">Ground truth DAG</text>
-  <text class="sub" x="344" y="392" text-anchor="middle">Ingestion of that race</text>
-  <text class="sub" x="344" y="408" text-anchor="middle">Actual target and error</text>
-
-  <!-- local storage -->
-  <rect class="box" x="48" y="464" width="176" height="56" rx="8"/>
-  <text class="ink" x="136" y="488" text-anchor="middle">Local Parquet</text>
-  <text class="sub" x="136" y="504" text-anchor="middle">Raw data only</text>
-
-  <rect class="box" x="256" y="464" width="176" height="56" rx="8"/>
-  <text class="ink" x="344" y="488" text-anchor="middle">MLflow</text>
-  <text class="sub" x="344" y="504" text-anchor="middle">Runs, registry and datasets</text>
-
-  <!-- monitoring, after the core -->
-  <rect class="soon" x="48" y="544" width="176" height="72" rx="8"/>
-  <text class="ink" x="136" y="568" text-anchor="middle">Evidently</text>
-  <text class="sub" x="136" y="584" text-anchor="middle">Drift and MAE</text>
-  <text class="sub" x="136" y="600" text-anchor="middle">Reports drift. After core</text>
-
-  <!-- flows -->
-  <path class="flow" d="M84 106V178" marker-end="url(#arrow)"/>
-  <path class="flow" d="M308 76H326" marker-end="url(#arrow)"/>
-  <path class="flow" d="M434 388H456V118H240V106" marker-end="url(#arrow)"/>
-  <path class="flow" d="M136 442V462" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <path class="flow" d="M344 442V462" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <path class="flow" d="M224 580H456V388" stroke-dasharray="5 4" marker-start="url(#arrow)"/>
-  <path class="flow" d="M48 580H24V272H46" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
-
-  <!-- CI/CD, after the core -->
-  <rect class="soon" x="16" y="656" width="448" height="72" rx="8"/>
-  <text class="ink" x="240" y="680" text-anchor="middle">GitHub Actions (CI/CD)</text>
-  <text class="sub" x="240" y="696" text-anchor="middle">Tests and image builds</text>
-  <text class="sub" x="240" y="712" text-anchor="middle">Page deploy on push to main. After the core</text>
-  <path class="flow" d="M240 654V634" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
-  <path class="flow" d="M464 692H472V76H466" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
-
-  <!-- key -->
-  <rect class="dag" x="16" y="756" width="14" height="14" rx="3"/>
-  <text class="key" x="38" y="767">DAG (each step runs as a pod)</text>
-  <rect class="soon" x="248" y="756" width="14" height="14" rx="3" stroke-dasharray="4 3"/>
-  <text class="key" x="270" y="767">After the core</text>
-  <line class="edge" x1="16" y1="790" x2="30" y2="790" stroke-width="1.25" stroke-dasharray="4 3"/>
-  <text class="key" x="38" y="794">After-the-core flow (retraining, builds, deploy)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title id="t">F1 race pace MLOps: architecture</title>
+<desc id="d">Everything runs on one machine. OpenF1 race data is ingested by pods of a kind cluster that run five Airflow DAGs (prediction, ground truth, training, explain champion and a smoke test). Raw Parquet lives on a cluster volume, runs and the model registry in MLflow on PostgreSQL, and everything calculated in Supabase. The operator triggers the DAGs, promotes the champion and publishes the page with local scripts. GitHub holds the repository, runs CI, image builds, the page deploy and a weekly Supabase keep-alive, and serves the static page, which reads Supabase with a read-only key.</desc>
+<defs>
+<marker id="a-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-ink"/></marker>
+<marker id="a-mute" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-mute"/></marker>
+<marker id="a-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-amber"/></marker>
+<marker id="a-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-violet"/></marker>
+<style>
+svg{--bg:#fbfbfa;--card:#ffffff;--ink:#14181d;--mute:#5b6570;--line:#c9cfd6;
+--blue:#2f6feb;--green:#178a5c;--violet:#7a58d6;--amber:#b86e00;--teal:#0b8a96;--indigo:#5558d9}
+@media (prefers-color-scheme: dark){svg{--bg:#0f1419;--card:#171d24;--ink:#eceff2;--mute:#a3acb6;--line:#38414b;
+--blue:#6ea0ff;--green:#4fc795;--violet:#a98bff;--amber:#f2a93b;--teal:#4cc3cf;--indigo:#8c8fff}}
+.bg{fill:var(--bg)}
+.card{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.zone-local{fill:var(--blue);fill-opacity:.05;stroke:var(--blue);stroke-width:1.3;stroke-dasharray:6 5}
+.zone-cluster{fill:var(--blue);fill-opacity:.07;stroke:var(--blue);stroke-width:1.3}
+.zone-sb{fill:var(--green);fill-opacity:.06;stroke:var(--green);stroke-width:1.3}
+.zone-gh{fill:var(--violet);fill-opacity:.06;stroke:var(--violet);stroke-width:1.3}
+.card-manual{fill:var(--card);stroke:var(--amber);stroke-width:1.4}
+.title{fill:var(--ink);font-size:22px;font-weight:700}
+.sub{fill:var(--mute);font-size:13.5px}
+.zone-t{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.zt-blue{fill:var(--blue)}.zt-green{fill:var(--green)}.zt-violet{fill:var(--violet)}.zt-amber{fill:var(--amber)}
+.h{fill:var(--ink);font-size:13.5px;font-weight:650}
+.body{fill:var(--mute);font-size:12px}
+.mono{fill:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.mono-m{fill:var(--mute);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.chip-data{fill:var(--teal);fill-opacity:.16;stroke:var(--teal);stroke-width:1}
+.chip-ml{fill:var(--indigo);fill-opacity:.16;stroke:var(--indigo);stroke-width:1}
+.dagrow{fill:var(--card);stroke:var(--line);stroke-width:1}
+.flow{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}
+.manual{fill:none;stroke:var(--amber);stroke-width:1.7;stroke-linejoin:round}
+.ci{fill:none;stroke:var(--violet);stroke-width:1.7;stroke-dasharray:5 4;stroke-linejoin:round}
+.bus{fill:none;stroke:var(--ink);stroke-width:1.7}
+.join{fill:none;stroke:var(--mute);stroke-width:1.3}
+.mk-ink{fill:var(--ink)}.mk-mute{fill:var(--mute)}.mk-amber{fill:var(--amber)}.mk-violet{fill:var(--violet)}
+.badge{fill:var(--ink)}
+.badge-n{fill:var(--bg);font-size:11.5px;font-weight:700}
+.tag{fill:var(--mute);font-size:11px}
+.keyt{fill:var(--mute);font-size:12px}
+</style>
+</defs>
+<rect class="bg" width="1200" height="720"/>
+<text class="title" x="16" y="38">F1 race pace MLOps: architecture</text>
+<text class="sub" x="16" y="60">Everything runs on one machine at zero cost. The static page is the only public piece, and it only reads.</text>
+<rect class="card-manual" x="16" y="150" width="124" height="90" rx="10"/>
+<text class="h" x="78" y="176" text-anchor="middle">You</text>
+<text class="body" x="78" y="196" text-anchor="middle">trigger DAGs in</text>
+<text class="body" x="78" y="211" text-anchor="middle">the Airflow UI,</text>
+<text class="body" x="78" y="226" text-anchor="middle">run scripts</text>
+<rect class="card" x="16" y="356" width="124" height="88" rx="10"/>
+<text class="h" x="78" y="382" text-anchor="middle">OpenF1</text>
+<text class="body" x="78" y="402" text-anchor="middle">free API, 2023+</text>
+<text class="body" x="78" y="417" text-anchor="middle">blocked during</text>
+<text class="body" x="78" y="432" text-anchor="middle">a live session</text>
+<rect class="zone-local" x="160" y="84" width="576" height="536" rx="14"/>
+<text class="zone-t zt-blue" x="176" y="106">Your machine</text>
+<rect class="zone-cluster" x="174" y="118" width="548" height="352" rx="12"/>
+<text class="zone-t zt-blue" x="188" y="138">kind cluster f1  ·  namespace f1</text>
+<rect class="card" x="186" y="148" width="524" height="184" rx="10"/>
+<text class="h" x="200" y="168">Airflow 3</text>
+<text class="body" x="278" y="168">Helm chart · KubernetesPodOperator · every task is one pod · no schedule</text>
+<rect class="dagrow" x="196" y="180" width="504" height="26" rx="7"/>
+<text class="mono" x="206" y="197">prediction</text>
+<rect class="chip-data" x="336" y="182" width="94" height="22" rx="6"/>
+<text class="mono" x="383.0" y="197.0" text-anchor="middle">resolve_race</text>
+<path class="join" d="M432 193.0 H442" marker-end="url(#a-mute)"/>
+<rect class="chip-ml" x="444" y="182" width="61" height="22" rx="6"/>
+<text class="mono" x="474.5" y="197.0" text-anchor="middle">predict</text>
+<rect class="dagrow" x="196" y="210" width="504" height="26" rx="7"/>
+<text class="mono" x="206" y="227">ground_truth</text>
+<rect class="chip-data" x="336" y="212" width="94" height="22" rx="6"/>
+<text class="mono" x="383.0" y="227.0" text-anchor="middle">resolve_race</text>
+<path class="join" d="M432 223.0 H442" marker-end="url(#a-mute)"/>
+<rect class="chip-data" x="444" y="212" width="94" height="22" rx="6"/>
+<text class="mono" x="491.0" y="227.0" text-anchor="middle">ground_truth</text>
+<path class="join" d="M540 223.0 H550" marker-end="url(#a-mute)"/>
+<rect class="chip-ml" x="552" y="212" width="61" height="22" rx="6"/>
+<text class="mono" x="582.5" y="227.0" text-anchor="middle">metrics</text>
+<path class="join" d="M615 223.0 H625" marker-end="url(#a-mute)"/>
+<rect class="chip-ml" x="627" y="212" width="48" height="22" rx="6"/>
+<text class="mono" x="651.0" y="227.0" text-anchor="middle">drift</text>
+<rect class="dagrow" x="196" y="240" width="504" height="26" rx="7"/>
+<text class="mono" x="206" y="257">training</text>
+<rect class="chip-ml" x="336" y="242" width="54" height="22" rx="6"/>
+<text class="mono" x="363.0" y="257.0" text-anchor="middle">sample</text>
+<path class="join" d="M392 253.0 H402" marker-end="url(#a-mute)"/>
+<rect class="chip-ml" x="404" y="242" width="68" height="22" rx="6"/>
+<text class="mono" x="438.0" y="257.0" text-anchor="middle">train ×6</text>
+<path class="join" d="M474 253.0 H484" marker-end="url(#a-mute)"/>
+<rect class="chip-ml" x="486" y="242" width="68" height="22" rx="6"/>
+<text class="mono" x="520.0" y="257.0" text-anchor="middle">evaluate</text>
+<path class="join" d="M556 253.0 H566" marker-end="url(#a-mute)"/>
+<rect class="chip-ml" x="568" y="242" width="54" height="22" rx="6"/>
+<text class="mono" x="595.0" y="257.0" text-anchor="middle">refit?</text>
+<rect class="dagrow" x="196" y="270" width="504" height="26" rx="7"/>
+<text class="mono" x="206" y="287">explain_champion</text>
+<rect class="chip-ml" x="336" y="272" width="61" height="22" rx="6"/>
+<text class="mono" x="366.5" y="287.0" text-anchor="middle">explain</text>
+<path class="join" d="M399 283.0 H409" marker-end="url(#a-mute)"/>
+<rect class="chip-ml" x="411" y="272" width="81" height="22" rx="6"/>
+<text class="mono" x="451.5" y="287.0" text-anchor="middle">model_card</text>
+<rect class="dagrow" x="196" y="300" width="504" height="26" rx="7"/>
+<text class="mono" x="206" y="317">smoke_pod</text>
+<rect class="chip-data" x="336" y="302" width="68" height="22" rx="6"/>
+<text class="mono" x="370.0" y="317.0" text-anchor="middle">data_pod</text>
+<path class="join" d="M406 313.0 H416" marker-end="url(#a-mute)"/>
+<rect class="chip-ml" x="418" y="302" width="54" height="22" rx="6"/>
+<text class="mono" x="445.0" y="317.0" text-anchor="middle">ml_pod</text>
+<rect class="card" x="186" y="348" width="160" height="108" rx="10"/>
+<text class="h" x="198" y="370">Volume /app/data</text>
+<text class="body" x="198" y="392">raw Parquet and splits</text>
+<text class="body" x="198" y="409">outputs: charts, card</text>
+<text class="body" x="198" y="426">owned by the cluster</text>
+<rect class="card" x="368" y="348" width="160" height="108" rx="10"/>
+<text class="h" x="380" y="370">Step pods</text>
+<text class="body" x="380" y="392">f1-pipeline-data  537 MB</text>
+<text class="body" x="380" y="409">f1-pipeline-ml  1.8 GB</text>
+<text class="body" x="380" y="426">non-root, no secrets</text>
+<rect class="card" x="550" y="348" width="160" height="108" rx="10"/>
+<text class="h" x="562" y="370">MLflow + PostgreSQL</text>
+<text class="body" x="562" y="392">runs, models, datasets</text>
+<text class="body" x="562" y="409">registry: f1-race-pace</text>
+<text class="body" x="562" y="426">champion · challenger</text>
+<path class="flow" d="M346 388 H368" marker-end="url(#a-ink)" marker-start="url(#a-ink)"/>
+<path class="flow" d="M528 388 H550" marker-end="url(#a-ink)" marker-start="url(#a-ink)"/>
+<circle class="badge" cx="539" cy="414" r="10"/>
+<text class="badge-n" x="539" y="418" text-anchor="middle">4</text>
+<rect class="card-manual" x="174" y="504" width="548" height="100" rx="12"/>
+<text class="zone-t zt-amber" x="188" y="526">Outside the cluster · run by hand</text>
+<rect class="card" x="188" y="538" width="135" height="24" rx="6"/>
+<text class="mono" x="255.5" y="554" text-anchor="middle">scripts/promote.py</text>
+<rect class="card" x="331" y="538" width="135" height="24" rx="6"/>
+<text class="mono" x="398.5" y="554" text-anchor="middle">scripts/publish.py</text>
+<rect class="card" x="474" y="538" width="148" height="24" rx="6"/>
+<text class="mono" x="548.0" y="554" text-anchor="middle">k8s/fetch-outputs.sh</text>
+<rect class="card" x="188" y="568" width="114" height="24" rx="6"/>
+<text class="mono" x="245.0" y="584" text-anchor="middle">k8s/run-step.sh</text>
+<rect class="card" x="310" y="568" width="135" height="24" rx="6"/>
+<text class="mono" x="377.5" y="584" text-anchor="middle">.env (service key)</text>
+<text class="tag" x="706" y="588" text-anchor="end">Nothing here runs in CI.</text>
+<rect class="zone-sb" x="758" y="84" width="200" height="536" rx="14"/>
+<text class="zone-t zt-green" x="774" y="106">Supabase (free)</text>
+<rect class="card" x="772" y="114" width="172" height="78" rx="10"/>
+<text class="h" x="784" y="134">Outputs</text>
+<text class="body" x="784" y="152">predictions · ground_truth</text>
+<text class="body" x="784" y="167">metrics · shap_values</text>
+<text class="body" x="784" y="182">view prediction_results</text>
+<rect class="card" x="772" y="202" width="172" height="70" rx="10"/>
+<text class="h" x="784" y="222">Features</text>
+<text class="body" x="784" y="240">features · feature_sets</text>
+<text class="body" x="784" y="255">feature_values (long)</text>
+<rect class="card" x="772" y="282" width="172" height="70" rx="10"/>
+<text class="h" x="784" y="302">Reference</text>
+<text class="body" x="784" y="320">circuits · drivers · teams</text>
+<text class="body" x="784" y="335">races · race_entries</text>
+<rect class="card" x="772" y="362" width="172" height="78" rx="10"/>
+<text class="h" x="784" y="382">Models</text>
+<text class="body" x="784" y="400">model_versions</text>
+<text class="body" x="784" y="415">champion_history</text>
+<text class="body" x="784" y="430">prediction_runs</text>
+<rect class="card" x="772" y="450" width="172" height="60" rx="10"/>
+<text class="h" x="784" y="470">Monitoring</text>
+<text class="body" x="784" y="488">drift_reports</text>
+<text class="body" x="784" y="503">drift_feature_results</text>
+<rect class="card" x="772" y="522" width="172" height="78" rx="10"/>
+<text class="h" x="784" y="542">Security</text>
+<text class="body" x="784" y="560">RLS: anon key is</text>
+<text class="body" x="784" y="575">read-only; the service</text>
+<text class="body" x="784" y="590">key stays on your machine</text>
+<path class="flow" d="M448 456 V496 H632 a8 8 0 0 1 16 0 H747" marker-start="url(#a-ink)"/>
+<path class="bus" d="M747 153 V496"/>
+<path class="flow" d="M747 153 H772" marker-end="url(#a-ink)"/>
+<path class="flow" d="M747 237 H772" marker-end="url(#a-ink)"/>
+<path class="flow" d="M747 317 H772" marker-end="url(#a-ink)"/>
+<path class="flow" d="M747 397 H772" marker-end="url(#a-ink)"/>
+<path class="flow" d="M747 480 H772" marker-end="url(#a-ink)"/>
+<circle class="badge" cx="700" cy="496" r="10"/>
+<text class="badge-n" x="700" y="500" text-anchor="middle">3</text>
+<rect class="zone-gh" x="980" y="84" width="204" height="536" rx="14"/>
+<text class="zone-t zt-violet" x="996" y="106">GitHub (public repo)</text>
+<rect class="card" x="994" y="114" width="176" height="88" rx="10"/>
+<text class="h" x="1006" y="134">GitHub Pages</text>
+<text class="body" x="1006" y="152">read-only static page:</text>
+<text class="body" x="1006" y="167">browser reads Supabase</text>
+<text class="body" x="1006" y="182">or snapshot.json</text>
+<rect class="card" x="994" y="220" width="176" height="160" rx="10"/>
+<text class="h" x="1006" y="240">Actions</text>
+<text class="tag" x="1060" y="240">no secrets</text>
+<rect class="dagrow" x="1002" y="252" width="160" height="26" rx="7"/>
+<text class="mono" x="1012" y="269">Deploy page</text>
+<text class="tag" x="1154" y="269" text-anchor="end">main</text>
+<rect class="dagrow" x="1002" y="283" width="160" height="26" rx="7"/>
+<text class="mono" x="1012" y="300">Keep-alive</text>
+<text class="tag" x="1154" y="300" text-anchor="end">weekly</text>
+<rect class="dagrow" x="1002" y="314" width="160" height="26" rx="7"/>
+<text class="mono" x="1012" y="331">CI</text>
+<text class="tag" x="1154" y="331" text-anchor="end">push</text>
+<rect class="dagrow" x="1002" y="345" width="160" height="26" rx="7"/>
+<text class="mono" x="1012" y="362">Images</text>
+<text class="tag" x="1154" y="362" text-anchor="end">docker paths</text>
+<rect class="card" x="994" y="412" width="176" height="188" rx="10"/>
+<text class="h" x="1006" y="432">Repository</text>
+<text class="body" x="1006" y="454">code, dags/, k8s/, docker/</text>
+<text class="body" x="1006" y="471">site/  (the committed page)</text>
+<text class="body" x="1006" y="488">snapshot.json</text>
+<text class="body" x="1006" y="505">MODEL_CARD.md</text>
+<text class="body" x="1006" y="522">DECISIONS.md, docs/, specs/</text>
+<text class="tag" x="1006" y="580">main is the only deploy branch</text>
+<path class="manual" d="M146 195 H186" marker-end="url(#a-amber)"/>
+<circle class="badge" cx="166" cy="178" r="10"/>
+<text class="badge-n" x="166" y="182" text-anchor="middle">1</text>
+<path class="flow" d="M140 400 H186" marker-end="url(#a-ink)"/>
+<circle class="badge" cx="163" cy="383" r="10"/>
+<text class="badge-n" x="163" y="387" text-anchor="middle">2</text>
+<path class="manual" d="M640 504 V456" marker-end="url(#a-amber)"/>
+<circle class="badge" cx="640" cy="474" r="10"/>
+<text class="badge-n" x="640" y="478" text-anchor="middle">5</text>
+<path class="manual" d="M560 604 V650 H1082 V600" marker-end="url(#a-amber)"/>
+<circle class="badge" cx="900" cy="650" r="10"/>
+<text class="badge-n" x="900" y="654" text-anchor="middle">6</text>
+<path class="ci" d="M1082 412 V380" marker-end="url(#a-violet)"/>
+<circle class="badge" cx="1082" cy="396" r="10"/>
+<text class="badge-n" x="1082" y="400" text-anchor="middle">7</text>
+<path class="ci" d="M1150 252 V202" marker-end="url(#a-violet)"/>
+<path class="ci" d="M994 296 H944" marker-end="url(#a-violet)"/>
+<path class="flow" d="M944 153 H994" marker-end="url(#a-ink)"/>
+<circle class="badge" cx="969" cy="137" r="10"/>
+<text class="badge-n" x="969" y="141" text-anchor="middle">8</text>
+<path class="flow" d="M16 686 H46" marker-end="url(#a-ink)"/>
+<text class="keyt" x="54" y="690">data flow</text>
+<path class="manual" d="M140 686 H170" marker-end="url(#a-amber)"/>
+<text class="keyt" x="178" y="690">done by you</text>
+<path class="ci" d="M270 686 H300" marker-end="url(#a-violet)"/>
+<text class="keyt" x="308" y="690">CI/CD</text>
+<rect class="chip-data" x="372" y="676" width="28" height="14" rx="4"/>
+<text class="keyt" x="408" y="690">task in the data image</text>
+<rect class="chip-ml" x="560" y="676" width="28" height="14" rx="4"/>
+<text class="keyt" x="596" y="690">task in the ml image</text>
+<text class="keyt" x="1184" y="690" text-anchor="end">Numbers 1 to 8 follow the list in the README</text>
 </svg>

@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title id="t">F1 race pace MLOps: the life of a model</title>
+<desc id="d">The champion predicts every race. After each race the ground truth is stored and every version is scored; every five races a drift report says whether the retraining rule holds, and it only reports. When it holds, the user retrains by hand with a cutoff and a refit, which sets the challenger alias. The challenger predicts the races after its cutoff next to the champion. The local script promote.py, never CI, promotes it only if its mean MAE over the last five races is at most 0.98 times the champion's and not worse in three of five. If promoted, the old champion is marked as the shadow, which never predicts.</desc>
+<defs>
+<marker id="a-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-ink"/></marker>
+<marker id="a-mute" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-mute"/></marker>
+<marker id="a-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-amber"/></marker>
+<marker id="a-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-violet"/></marker>
+<style>
+svg{--bg:#fbfbfa;--card:#ffffff;--ink:#14181d;--mute:#5b6570;--line:#c9cfd6;
+--blue:#2f6feb;--green:#178a5c;--violet:#7a58d6;--amber:#b86e00;--teal:#0b8a96;--indigo:#5558d9}
+@media (prefers-color-scheme: dark){svg{--bg:#0f1419;--card:#171d24;--ink:#eceff2;--mute:#a3acb6;--line:#38414b;
+--blue:#6ea0ff;--green:#4fc795;--violet:#a98bff;--amber:#f2a93b;--teal:#4cc3cf;--indigo:#8c8fff}}
+.bg{fill:var(--bg)}
+.card{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.zone-local{fill:var(--blue);fill-opacity:.05;stroke:var(--blue);stroke-width:1.3;stroke-dasharray:6 5}
+.zone-cluster{fill:var(--blue);fill-opacity:.07;stroke:var(--blue);stroke-width:1.3}
+.zone-sb{fill:var(--green);fill-opacity:.06;stroke:var(--green);stroke-width:1.3}
+.zone-gh{fill:var(--violet);fill-opacity:.06;stroke:var(--violet);stroke-width:1.3}
+.card-manual{fill:var(--card);stroke:var(--amber);stroke-width:1.4}
+.title{fill:var(--ink);font-size:22px;font-weight:700}
+.sub{fill:var(--mute);font-size:13.5px}
+.zone-t{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.zt-blue{fill:var(--blue)}.zt-green{fill:var(--green)}.zt-violet{fill:var(--violet)}.zt-amber{fill:var(--amber)}
+.h{fill:var(--ink);font-size:13.5px;font-weight:650}
+.body{fill:var(--mute);font-size:12px}
+.mono{fill:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.mono-m{fill:var(--mute);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.chip-data{fill:var(--teal);fill-opacity:.16;stroke:var(--teal);stroke-width:1}
+.chip-ml{fill:var(--indigo);fill-opacity:.16;stroke:var(--indigo);stroke-width:1}
+.dagrow{fill:var(--card);stroke:var(--line);stroke-width:1}
+.flow{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}
+.manual{fill:none;stroke:var(--amber);stroke-width:1.7;stroke-linejoin:round}
+.ci{fill:none;stroke:var(--violet);stroke-width:1.7;stroke-dasharray:5 4;stroke-linejoin:round}
+.bus{fill:none;stroke:var(--ink);stroke-width:1.7}
+.join{fill:none;stroke:var(--mute);stroke-width:1.3}
+.mk-ink{fill:var(--ink)}.mk-mute{fill:var(--mute)}.mk-amber{fill:var(--amber)}.mk-violet{fill:var(--violet)}
+.badge{fill:var(--ink)}
+.badge-n{fill:var(--bg);font-size:11.5px;font-weight:700}
+.tag{fill:var(--mute);font-size:11px}
+.keyt{fill:var(--mute);font-size:12px}
+.card-auto{fill:var(--card);stroke:var(--blue);stroke-width:1.5}.card-info{fill:var(--card);stroke:var(--green);stroke-width:1.5}.note{fill:var(--card);stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 4}.lbl{fill:var(--mute);font-size:12px;font-style:italic}.tagc-auto{fill:var(--blue);fill-opacity:.14;stroke:var(--blue);stroke-width:1}.tagc-manual{fill:var(--amber);fill-opacity:.14;stroke:var(--amber);stroke-width:1}.tagc-info{fill:var(--green);fill-opacity:.14;stroke:var(--green);stroke-width:1}.tagt{fill:var(--ink);font-size:11px;font-weight:600}.sm{fill:var(--mute);font-size:12px}.hl{fill:var(--ink);font-size:13px;font-weight:650}</style>
+</defs>
+<rect class="bg" width="1200" height="600"/>
+<text class="title" x="16" y="38">The life of a model</text>
+<text class="sub" x="16" y="60">One champion predicts at a time. A retrained model becomes the challenger, proves itself on new races, and only then is promoted.</text>
+<rect class="card-auto" x="16" y="112" width="170" height="170" rx="10"/>
+<circle class="badge" cx="38" cy="136" r="11"/>
+<text class="badge-n" x="38" y="140" text-anchor="middle">1</text>
+<text class="hl" x="56" y="141">Champion predicts</text>
+<text class="sm" x="30" y="174">Version 4 (Ridge) holds</text>
+<text class="sm" x="30" y="191">the champion alias.</text>
+<text class="sm" x="30" y="208">The prediction DAG runs</text>
+<text class="sm" x="30" y="225">after Saturday</text>
+<text class="sm" x="30" y="242">qualifying.</text>
+<rect class="tagc-auto" x="30" y="252" width="83" height="20" rx="10"/>
+<text class="tagt" x="71.5" y="266" text-anchor="middle">Airflow DAG</text>
+<path class="flow" d="M189 197 H213" marker-end="url(#a-ink)"/>
+<rect class="card-auto" x="216" y="112" width="170" height="170" rx="10"/>
+<circle class="badge" cx="238" cy="136" r="11"/>
+<text class="badge-n" x="238" y="140" text-anchor="middle">2</text>
+<text class="hl" x="256" y="141">Race is scored</text>
+<text class="sm" x="230" y="174">ground_truth stores the</text>
+<text class="sm" x="230" y="191">real pace; metrics scores</text>
+<text class="sm" x="230" y="208">every version; drift is</text>
+<text class="sm" x="230" y="225">checked every 5 races</text>
+<text class="sm" x="230" y="242">with Evidently.</text>
+<rect class="tagc-auto" x="230" y="252" width="83" height="20" rx="10"/>
+<text class="tagt" x="271.5" y="266" text-anchor="middle">Airflow DAG</text>
+<path class="flow" d="M389 197 H413" marker-end="url(#a-ink)"/>
+<rect class="card-info" x="416" y="112" width="170" height="170" rx="10"/>
+<circle class="badge" cx="438" cy="136" r="11"/>
+<text class="badge-n" x="438" y="140" text-anchor="middle">3</text>
+<text class="hl" x="456" y="141">Retraining rule</text>
+<text class="sm" x="430" y="174">rule_met is true if MAE</text>
+<text class="sm" x="430" y="191">rises 15% over the last</text>
+<text class="sm" x="430" y="208">5 races, or 3 or more</text>
+<text class="sm" x="430" y="225">of 15 features drift.</text>
+<text class="sm" x="430" y="242">It never acts by itself.</text>
+<rect class="tagc-info" x="430" y="252" width="83" height="20" rx="10"/>
+<text class="tagt" x="471.5" y="266" text-anchor="middle">report only</text>
+<path class="flow" d="M589 197 H613" marker-end="url(#a-ink)"/>
+<rect class="card-manual" x="616" y="112" width="170" height="170" rx="10"/>
+<circle class="badge" cx="638" cy="136" r="11"/>
+<text class="badge-n" x="638" y="140" text-anchor="middle">4</text>
+<text class="hl" x="656" y="141">Retrain by hand</text>
+<text class="sm" x="630" y="174">Trigger training with a</text>
+<text class="sm" x="630" y="191">cutoff and refit: the</text>
+<text class="sm" x="630" y="208">candidate and baseline</text>
+<text class="sm" x="630" y="225">are fitted again on</text>
+<text class="sm" x="630" y="242">every race to the cutoff.</text>
+<rect class="tagc-manual" x="630" y="252" width="34" height="20" rx="10"/>
+<text class="tagt" x="647.0" y="266" text-anchor="middle">you</text>
+<path class="flow" d="M789 197 H813" marker-end="url(#a-ink)"/>
+<rect class="card-auto" x="816" y="112" width="170" height="170" rx="10"/>
+<circle class="badge" cx="838" cy="136" r="11"/>
+<text class="badge-n" x="838" y="140" text-anchor="middle">5</text>
+<text class="hl" x="856" y="141">Challenger</text>
+<text class="sm" x="830" y="174">refit sets the challenger</text>
+<text class="sm" x="830" y="191">alias. It predicts the</text>
+<text class="sm" x="830" y="208">races after its cutoff,</text>
+<text class="sm" x="830" y="225">next to the champion,</text>
+<text class="sm" x="830" y="242">under its own version.</text>
+<rect class="tagc-auto" x="830" y="252" width="83" height="20" rx="10"/>
+<text class="tagt" x="871.5" y="266" text-anchor="middle">Airflow DAG</text>
+<path class="flow" d="M989 197 H1013" marker-end="url(#a-ink)"/>
+<rect class="card-manual" x="1016" y="112" width="170" height="170" rx="10"/>
+<circle class="badge" cx="1038" cy="136" r="11"/>
+<text class="badge-n" x="1038" y="140" text-anchor="middle">6</text>
+<text class="hl" x="1056" y="141">Promote?</text>
+<text class="sm" x="1030" y="174">--auto compares the</text>
+<text class="sm" x="1030" y="191">mean MAE of the last 5</text>
+<text class="sm" x="1030" y="208">races: at most 0.98 x</text>
+<text class="sm" x="1030" y="225">the champion's, and not</text>
+<text class="sm" x="1030" y="242">worse in 3 of 5.</text>
+<rect class="tagc-manual" x="1030" y="252" width="144" height="20" rx="10"/>
+<text class="tagt" x="1102.0" y="266" text-anchor="middle">promote.py · never CI</text>
+<path class="flow" d="M501.0 112 V88 H101.0 V110" marker-end="url(#a-ink)"/>
+<text class="lbl" x="301.0" y="82" text-anchor="middle">rule not met: the champion keeps predicting</text>
+<rect class="card" x="940" y="346" width="246" height="118" rx="12"/>
+<text class="hl" x="954" y="370">No: the champion stays</text>
+<text class="sm" x="954" y="392">A new refit moves the</text>
+<text class="sm" x="954" y="409">challenger alias. The old</text>
+<text class="sm" x="954" y="426">version keeps its rows but</text>
+<text class="sm" x="954" y="443">stops predicting.</text>
+<path class="flow" d="M1131.0 282 V346" marker-end="url(#a-ink)"/>
+<text class="lbl" x="1139.0" y="318">no</text>
+<rect class="card-manual" x="560" y="346" width="340" height="118" rx="12"/>
+<text class="hl" x="574" y="370">Yes: a new champion</text>
+<text class="sm" x="574" y="392">The challenger gets the champion alias and</text>
+<text class="sm" x="574" y="409">champion_history gets a row. The old champion</text>
+<text class="sm" x="574" y="426">is marked is_shadow: only a mark in the registry,</text>
+<text class="sm" x="574" y="443">it never predicts. Then explain_champion and publish.</text>
+<path class="manual" d="M1071.0 282 V318 H730.0 V346" marker-end="url(#a-amber)"/>
+<text class="lbl" x="1063.0" y="304" text-anchor="end">yes</text>
+<path class="flow" d="M560 405 H101.0 V285" marker-end="url(#a-ink)"/>
+<text class="lbl" x="350.5" y="398" text-anchor="middle">the new champion predicts the next races</text>
+<rect class="note" x="16" y="428" width="524" height="124" rx="12"/>
+<text class="hl" x="30" y="452">Rules that do not bend</text>
+<text class="sm" x="30" y="476">•  The test is used once, to report. Only then does it enter the refit.</text>
+<text class="sm" x="30" y="494">•  Training and evaluate never promote; only promote.py sets the alias.</text>
+<text class="sm" x="30" y="512">•  The challenger predicts only races after its cutoff, never ones it trained on.</text>
+<text class="sm" x="30" y="530">•  The shadow is a registry mark, not a predicting model.</text>
+<rect class="tagc-auto" x="16" y="568" width="26" height="14" rx="4"/>
+<text class="keyt" x="50" y="580">automatic, Airflow DAG</text>
+<rect class="tagc-manual" x="230" y="568" width="26" height="14" rx="4"/>
+<text class="keyt" x="264" y="580">done by you</text>
+<rect class="tagc-info" x="380" y="568" width="26" height="14" rx="4"/>
+<text class="keyt" x="414" y="580">a report, not an action</text>
+<text class="keyt" x="1184" y="580" text-anchor="end">Contracts: DECISIONS.md and docs/definition_scope_architecture.md</text>
+</svg>
